@@ -1,0 +1,22 @@
+{
+  "name": "exwabot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "exwabot - WhatsApp AI bot platform (Excalibur). AI chat via duck.ai, image generation, vision, games, anime, stickers, anti-delete, view-once, status bypass.",
+  "type": "module",
+  "main": "bot/src/index.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node bot/src/index.js",
+    "pair": "node bot/src/index.js --pair"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.16",
+    "pino": "^9.4.0"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "ytdl-core": "^4.11.5",
+    "discord.js": "^14.16.3"
+  }
+}

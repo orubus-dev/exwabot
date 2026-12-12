@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: exwabot
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node bot/src/index.js
+    envVars:
+      - key: EXWABOT_DB_URL
+        sync: false
+      - key: EXWABOT_DB_SERVICE
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ENGINE_TOKEN
+        generateValue: true
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: PHONE_PEPPER
+        generateValue: true

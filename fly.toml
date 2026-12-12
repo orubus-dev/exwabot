@@ -1,0 +1,5 @@
+{
+  "app": { "name": "exwabot" },
+  "build": { "builder": "DOCKERFILE", "dockerfile": "Dockerfile" },
+  "deploy": { "releaseCommand": "echo deployed", "internal_port": 8787, "image": "" }
+}

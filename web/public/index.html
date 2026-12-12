@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>exwabot - your WhatsApp, with a brain</title>
+<meta name="description" content="exwabot: AI chat, image generation, games, anime, stickers, anti-delete, view-once reveal and status bypass for WhatsApp. Privacy first - numbers are hashed, chats are never stored.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav glass">
+  <a class="brand" href="/"><img src="logo.svg" alt="exwabot logo" class="logo"> exwabot</a>
+  <div class="navlinks">
+    <a href="#features">Features</a>
+    <a href="#status">Status</a>
+    <a href="#privacy">Privacy</a>
+    <a class="btn btn-small" href="/admin">Admin</a>
+    <a class="btn btn-small btn-accent" href="https://exwa.pages.dev" rel="noopener">Get exwa app</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <p class="kicker">Excalibur project - v0.1.0</p>
+  <h1>exwabot</h1>
+  <p class="tagline">The WhatsApp bot that does everything: AI chat on the duck.ai route, image generation, image understanding, games, anime, stickers, deleted-message capture, view-once reveal, status bypass - and you manage it all by just chatting with it.</p>
+  <div class="cta-row">
+    <a class="btn btn-accent" href="/admin">Link your bot number</a>
+    <a class="btn" href="#features">See what it does</a>
+  </div>
+  <p class="hint">No QR codes. Paste a phone number, get a pairing code, enter it in WhatsApp. Done.</p>
+</header>
+
+<main>
+<section id="features" class="section">
+  <h2>## What it does</h2>
+  <div class="tiles">
+    <div class="tile"><h3>AI chat (duck.ai route)</h3><p>GPT-4o mini, Claude, Llama 3.3 and Mistral through DuckDuckGo's AI route. Switch models with one command. Falls back automatically if one route is down.</p></div>
+    <div class="tile"><h3>Image generation</h3><p>Describe anything, get a 1024px image in the chat. No key, no wait.</p></div>
+    <div class="tile"><h3>Image understanding</h3><p>Reply to any photo with .describe - the bot sees it and tells you what's in it.</p></div>
+    <div class="tile"><h3>Games, built by chat</h3><p>Tic-tac-toe, ship calculator, truth or dare, spin the wheel - and custom games: tell the bot "I want to create a game where..." and it builds it, then hosts it.</p></div>
+    <div class="tile"><h3>Anime menu</h3><p>Search any anime, see what's airing now, look up characters with synopsis. Powered by MyAnimeList data.</p></div>
+    <div class="tile"><h3>Stickers</h3><p>Turn any image or video into a WhatsApp sticker, animated included.</p></div>
+    <div class="tile"><h3>Waifu + fun actions</h3><p>Waifu menu, slap, kiss, hug, pat, bite - tag someone and let the GIFs fly.</p></div>
+    <div class="tile"><h3>Media</h3><p>YouTube audio/video downloads and song playing straight into the chat.</p></div>
+    <div class="tile"><h3>Anti-delete</h3><p>Someone deletes a message? The bot shows you what it said.</p></div>
+    <div class="tile"><h3>View-once reveal</h3><p>View-once photos and videos arrive as normal media. Open them as many times as you want.</p></div>
+    <div class="tile"><h3>Status bypass</h3><p>Post long text and full videos as status - the bot splits and re-encodes so WhatsApp limits don't cut you off. Full quality.</p></div>
+    <div class="tile"><h3>No blue ticks</h3><p>Reads arrive without the blue ticks by default, last seen stays off. Toggles in chat or on /admin.</p></div>
+    <div class="tile"><h3>AFK + ban menu</h3><p>Set AFK with a reason - the bot answers pings for you. Ban menu for the admins.</p></div>
+    <div class="tile"><h3>Auto pinger</h3><p>The bot keeps its connection warm with scheduled presence pings and reports a live heartbeat to this site.</p></div>
+    <div class="tile"><h3>Discord side</h3><p>The same feature set is invocable from a Discord bot - wire a token and the bridge ships with the engine.</p></div>
+  </div>
+</section>
+
+<section id="status" class="section">
+  <h2>## Live status</h2>
+  <div class="tiles">
+    <div class="tile stat"><span class="stat-label">Engine</span><span class="stat-value" id="st-engine">loading</span></div>
+    <div class="tile stat"><span class="stat-label">Sessions online</span><span class="stat-value" id="st-sessions">-</span></div>
+    <div class="tile stat"><span class="stat-label">Uptime</span><span class="stat-value" id="st-uptime">-</span></div>
+    <div class="tile stat"><span class="stat-label">Messages handled</span><span class="stat-value" id="st-msgs">-</span></div>
+  </div>
+  <p class="hint" id="st-note">Real numbers only. If the engine is offline, it says offline - no fake green lights.</p>
+</section>
+
+<section id="how" class="section">
+  <h2>## How linking works</h2>
+  <ol class="steps">
+    <li><strong>Open /admin</strong> - the bot owner adds the WhatsApp Business number that will act as the bot.</li>
+    <li><strong>Paste the number</strong> on the admin page and press "Get pairing code".</li>
+    <li><strong>On the phone</strong>: WhatsApp Settings > Linked devices > Link a device > <em>Link with phone number instead</em> - type the 8-character code.</li>
+    <li><strong>That's it.</strong> Users chat with that number: AI, games, everything. The bot keeps running and pings itself to stay hot.</li>
+  </ol>
+</section>
+
+<section id="privacy" class="section">
+  <h2>## Privacy, in public</h2>
+  <ul class="points">
+    <li><strong>Phone numbers are never stored raw</strong> - only salted SHA-256 hashes leave your device.</li>
+    <li><strong>Sessions are encrypted</strong> with AES-256-GCM before they touch the database.</li>
+    <li><strong>Chats are not stored.</strong> A tiny in-memory ring buffer exists only to power anti-delete, and nothing else.</li>
+    <li><strong>No trackers, no analytics, no third-party scripts</strong> on this site.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="footer">
+  <span>exwabot - part of the Excalibur project by Orubus</span>
+  <span><a href="https://exwa.pages.dev">exwa client</a> - <a href="/admin">admin</a> - <a href="https://github.com/orubus-dev/exwabot">source</a></span>
+</footer>
+
+<script>
+async function loadStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const j = await r.json();
+    document.getElementById('st-engine').textContent = j.status || 'offline';
+    document.getElementById('st-engine').className = 'stat-value ' + (j.status === 'online' ? 'ok' : 'bad');
+    document.getElementById('st-sessions').textContent = j.sessions ?? '-';
+    const up = j.uptime_s ? Math.floor(j.uptime_s / 3600) + 'h ' + Math.floor((j.uptime_s % 3600) / 60) + 'm' : '-';
+    document.getElementById('st-uptime').textContent = up;
+    document.getElementById('st-msgs').textContent = j.messages_seen ?? '-';
+    document.getElementById('st-note').textContent = 'updated ' + (j.updated_ago || 'just now');
+  } catch {
+    document.getElementById('st-engine').textContent = 'unreachable';
+    document.getElementById('st-engine').className = 'stat-value bad';
+  }
+}
+loadStatus();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>

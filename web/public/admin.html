@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>exwabot admin</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav glass">
+  <a class="brand" href="/"><img src="logo.svg" alt="exwabot logo" class="logo"> exwabot / admin</a>
+  <div class="navlinks"><a href="/">Home</a></div>
+</nav>
+
+<main class="admin-main">
+  <section id="gate" class="card glass">
+    <h2>Unlock admin</h2>
+    <p class="hint">Enter the admin passcode (set as ADMIN_PASSCODE on the engine host).</p>
+    <input id="pass" type="password" placeholder="passcode" autocomplete="off">
+    <button class="btn btn-accent" id="unlock">Unlock</button>
+    <p class="err" id="gate-err"></p>
+  </section>
+
+  <div id="panel" class="hidden">
+    <section class="card glass">
+      <h2>Bot status</h2>
+      <div class="tiles tiles-2">
+        <div class="tile stat"><span class="stat-label">Engine</span><span class="stat-value" id="a-engine">-</span></div>
+        <div class="tile stat"><span class="stat-label">Uptime</span><span class="stat-value" id="a-uptime">-</span></div>
+        <div class="tile stat"><span class="stat-label">Sessions</span><span class="stat-value" id="a-sessions">-</span></div>
+        <div class="tile stat"><span class="stat-label">Messages</span><span class="stat-value" id="a-msgs">-</span></div>
+      </div>
+      <div id="a-session-list" class="mono small"></div>
+    </section>
+
+    <section class="card glass">
+      <h2>Link the bot number</h2>
+      <p class="hint">Paste the WhatsApp Business number that will BE the bot (digits only, with country code). Then on that phone: Settings > Linked devices > Link a device > <b>Link with phone number instead</b> - type the code you get here.</p>
+      <div class="row">
+        <input id="pair-phone" type="tel" placeholder="e.g. 2348012345678" autocomplete="off">
+        <button class="btn btn-accent" id="pair-btn">Get pairing code</button>
+      </div>
+      <div id="pair-result" class="pair-result hidden">
+        <p class="hint">Enter this in WhatsApp within 60 seconds:</p>
+        <div class="pair-code" id="pair-code">----</div>
+      </div>
+      <p class="err" id="pair-err"></p>
+    </section>
+
+    <section class="card glass">
+      <h2>Toggles</h2>
+      <div class="toggles" id="toggles">
+        <label><input type="checkbox" data-key="antidelete"> Anti-delete (show deleted messages)</label>
+        <label><input type="checkbox" data-key="viewonce"> View-once reveal</label>
+        <label><input type="checkbox" data-key="readreceipts"> Send read receipts (blue ticks)</label>
+        <label><input type="checkbox" data-key="autoping"> Auto pinger (keep connection hot)</label>
+      </div>
+    </section>
+
+    <section class="card glass">
+      <h2>Admin numbers</h2>
+      <p class="hint">Only hashes are shown - privacy by design.</p>
+      <ul class="mono small" id="admin-list"></ul>
+      <div class="row">
+        <input id="admin-phone" type="tel" placeholder="add admin number (digits)">
+        <button class="btn" id="admin-add">Add admin</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let pass = sessionStorage.getItem('exwa_admin') || '';
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'content-type': 'application/json', 'x-admin-pass': pass },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: r.status, data: await r.json().catch(() => ({})) };
+}
+
+async function unlock() {
+  pass = $('pass').value.trim();
+  const { status } = await api('/api/admin/state');
+  if (status === 200) {
+    sessionStorage.setItem('exwa_admin', pass);
+    $('gate').classList.add('hidden');
+    $('panel').classList.remove('hidden');
+    refresh();
+  } else {
+    $('gate-err').textContent = 'Wrong passcode.';
+  }
+}
+$('unlock').onclick = unlock;
+$('pass').addEventListener('keydown', (e) => e.key === 'Enter' && unlock());
+
+async function refresh() {
+  const { status, data } = await api('/api/admin/state');
+  if (status !== 200) { sessionStorage.removeItem('exwa_admin'); location.reload(); return; }
+  $('a-engine').textContent = data.heartbeat?.status || 'offline';
+  $('a-engine').className = 'stat-value ' + ((data.heartbeat?.status) === 'online' ? 'ok' : 'bad');
+  $('a-uptime').textContent = data.heartbeat?.uptime_s ? Math.floor(data.heartbeat.uptime_s / 3600) + 'h' : '-';
+  $('a-sessions').textContent = data.sessions?.filter((s) => s.connected).length ?? 0;
+  $('a-msgs').textContent = data.stats?.messages_seen ?? 0;
+  $('a-session-list').textContent = (data.sessions || []).map((s) => s.device + ' - ' + (s.connected ? 'connected' : 'offline')).join(' | ');
+  for (const el of $('toggles').querySelectorAll('input')) {
+    el.checked = !!data.config?.[el.dataset.key];
+    el.onchange = async () => {
+      await api('/api/admin/config', { key: el.dataset.key, value: el.checked });
+    };
+  }
+  $('admin-list').innerHTML = (data.admins || []).map((a) => '<li>' + a.slice(0, 12) + '...</li>').join('') || '<li>none yet</li>';
+}
+
+$('pair-btn').onclick = async () => {
+  const phone = $('pair-phone').value.replace(/[^0-9]/g, '');
+  $('pair-err').textContent = '';
+  $('pair-btn').disabled = true;
+  $('pair-btn').textContent = 'asking engine...';
+  const { status, data } = await api('/api/admin/pair', { phone });
+  $('pair-btn').disabled = false;
+  $('pair-btn').textContent = 'Get pairing code';
+  if (status === 200 && data.code) {
+    $('pair-result').classList.remove('hidden');
+    $('pair-code').textContent = data.code;
+  } else {
+    $('pair-err').textContent = data.error || 'Pairing failed. Is the engine running?';
+  }
+};
+
+$('admin-add').onclick = async () => {
+  const phone = $('admin-phone').value.replace(/[^0-9]/g, '');
+  if (phone) { await api('/api/admin/admins', { phone }); refresh(); $('admin-phone').value = ''; }
+};
+
+if (pass) { $('gate').classList.add('hidden'); $('panel').classList.remove('hidden'); refresh(); }
+</script>
+</body>
+</html>
