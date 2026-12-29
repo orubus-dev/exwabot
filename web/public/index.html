@@ -61,7 +61,7 @@
     <div class="tile stat"><span class="stat-label">Uptime</span><span class="stat-value" id="st-uptime">-</span></div>
     <div class="tile stat"><span class="stat-label">Messages handled</span><span class="stat-value" id="st-msgs">-</span></div>
   </div>
-  <p class="hint" id="st-note">Real numbers only. If the engine is offline, it says offline - no fake green lights.</p>
+  <p class="hint" id="st-note" role="status">Real numbers only. If the engine is offline, it says offline - no fake green lights.</p>
 </section>
 
 <section id="how" class="section">
@@ -92,19 +92,29 @@
 
 <script>
 async function loadStatus() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    const r = await fetch('/api/status');
+    const r = await fetch('/api/status', { signal: controller.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('Status unavailable');
     const j = await r.json();
+    if (typeof j?.status !== 'string' || !j.status) throw new Error('Invalid status');
     document.getElementById('st-engine').textContent = j.status || 'offline';
     document.getElementById('st-engine').className = 'stat-value ' + (j.status === 'online' ? 'ok' : 'bad');
     document.getElementById('st-sessions').textContent = j.sessions ?? '-';
-    const up = j.uptime_s ? Math.floor(j.uptime_s / 3600) + 'h ' + Math.floor((j.uptime_s % 3600) / 60) + 'm' : '-';
+    const up = Number.isFinite(j.uptime_s) && j.uptime_s >= 0 ? Math.floor(j.uptime_s / 3600) + 'h ' + Math.floor((j.uptime_s % 3600) / 60) + 'm' : '-';
     document.getElementById('st-uptime').textContent = up;
     document.getElementById('st-msgs').textContent = j.messages_seen ?? '-';
     document.getElementById('st-note').textContent = 'updated ' + (j.updated_ago || 'just now');
   } catch {
     document.getElementById('st-engine').textContent = 'unreachable';
     document.getElementById('st-engine').className = 'stat-value bad';
+    for (const id of ['st-sessions', 'st-uptime', 'st-msgs']) {
+      document.getElementById(id).textContent = '-';
+    }
+    document.getElementById('st-note').textContent = 'Status unavailable. Retrying in 30 seconds.';
+  } finally {
+    clearTimeout(timeout);
   }
 }
 loadStatus();
